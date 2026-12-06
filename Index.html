@@ -38,8 +38,9 @@ label{display:block;margin:14px 0 4px;font-size:15px;color:var(--mu)}
 .foot{font-size:13px;color:var(--mu);text-align:center;margin-top:30px}
 </style>
 </head>
-<body><main id="app"></main>
+<body><main id="app"><p>Loading…</p><p class="foot">v2</p></main>
 <script>
+const VER='v2';
 const API='https://api.alquran.cloud/v1/quran/';
 const GAP=[1,1,1,1,1,1,1,3,4,7,10,15,30,45,60,90,120,180];
 const G={"من":"from / who (min / man)","في":"in","ما":"what / not / that which","الله":"Allah","لا":"no, not","الذين":"those who","ان":"indeed / if / that (inna / in / an)","على":"on, upon","الى":"to, towards","قال":"he said","قالوا":"they said","كان":"he / it was","كانوا":"they were","امنوا":"they believed / believe!","كفروا":"they disbelieved","يوم":"day","الارض":"the earth","السماء":"the sky","السماوات":"the heavens","السموات":"the heavens","قوم":"a people, nation","عليم":"All-Knowing","الكتاب":"the Book","هو":"he","هم":"they","انت":"you","نحن":"we","انا":"I / indeed We","هذا":"this","ذلك":"that","الذي":"the one who","اذا":"when (future)","اذ":"when (past)","لم":"did not","لن":"will never","قد":"certainly, already","ثم":"then","او":"or","بل":"rather, nay","كل":"all, every","شيء":"thing","عند":"with, near","بين":"between","مع":"with","عن":"about, away from","حتى":"until","الناس":"mankind, people","رسول":"messenger","ايات":"signs, verses","اياتنا":"Our signs / verses","عذاب":"punishment","الجنة":"Paradise","النار":"the Fire","الحق":"the truth","الدين":"religion / judgment","قلوبهم":"their hearts","نفس":"soul, self","العلم":"knowledge","هدى":"guidance","رحمة":"mercy","رحيم":"Most Merciful","الرحيم":"the Most Merciful","الرحمن":"the Most Gracious","غفور":"Most Forgiving","حكيم":"All-Wise","قدير":"All-Powerful","اجر":"reward","الصلاة":"the prayer","الزكاة":"the zakah (charity)","عملوا":"they did","الصالحات":"righteous deeds","يعلمون":"they know","جاء":"he came","جاءهم":"came to them","ارسلنا":"We sent","خلق":"he created","جعل":"he made, placed","انزل":"he sent down","اتقوا":"be mindful of Allah","اعبدوا":"worship!","قل":"say!","ايها":"O (you)","يا":"O","الظالمين":"the wrongdoers","المؤمنين":"the believers","الاخرة":"the Hereafter","انما":"only, indeed","لكم":"for you","عليكم":"upon you","لهم":"for them","له":"for him / it","به":"with it / him","عليهم":"upon them","عليه":"upon him","منهم":"from them","منه":"from him / it","انه":"indeed he / it","فيها":"in it","الا":"except / indeed","ولا":"and not","وما":"and what / and not","ومن":"and whoever / and from","العالمين":"the worlds","تعملون":"you do","يؤمنون":"they believe","شاء":"willed","وان":"and if / and indeed","فان":"then if / then indeed","اليه":"to him","اليك":"to you","كنتم":"you were","عظيم":"great","اليم":"painful","مبين":"clear","رب":"Lord","ربك":"your Lord","ربهم":"their Lord","ربنا":"our Lord","ربكم":"your Lord (plural)"};
@@ -51,23 +52,29 @@ const norm=w=>w.replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g
 const toks=t=>t.split(/\s+/).map(r=>[r,norm(r)]).filter(x=>x[1]);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const $=id=>document.getElementById(id);
+const withTimeout=(p,ms,fb)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(fb),ms))]);
 function load(){try{S=JSON.parse(localStorage.getItem('qw'))}catch(e){S=null}S=S||{pos:0,per:15,nw:8,mf:5,cards:{},today:null,days:0}}
-function save(){localStorage.setItem('qw',JSON.stringify(S))}
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('qw',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function dbGet(k){const db=await idb();return new Promise(res=>{const r=db.transaction('d').objectStore('d').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)})}
-async function dbSet(k,v){const db=await idb();return new Promise(res=>{const t=db.transaction('d','readwrite');t.objectStore('d').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res()})}
+function save(){try{localStorage.setItem('qw',JSON.stringify(S))}catch(e){}}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open('qw',1);r.onupgradeneeded=()=>r.result.createObjectStore('d');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'))}catch(e){rej(e)}})}
+async function dbGet(k){try{const db=await withTimeout(idb(),4000,null);if(!db)return null;return await withTimeout(new Promise(res=>{const r=db.transaction('d').objectStore('d').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}),4000,null)}catch(e){return null}}
+async function dbSet(k,v){try{const db=await withTimeout(idb(),4000,null);if(!db)return;await withTimeout(new Promise(res=>{const t=db.transaction('d','readwrite');t.objectStore('d').put(v,k);t.oncomplete=t.onerror=t.onabort=()=>res()}),15000,null)}catch(e){}}
+function getJSON(u){const c=new AbortController();const tm=setTimeout(()=>c.abort(),120000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw new Error('Server error '+r.status);return r.json()}).finally(()=>clearTimeout(tm))}
 function stripB(t){const p=t.trim().split(/\s+/);return(norm(p[0])==='بسم'&&p.length>4)?p.slice(4).join(' '):t}
 async function getData(){
- const d=await dbGet('quran');if(d)return d;
- app.innerHTML='<h1>Quran Words</h1><div class="card"><p>Downloading the Quran text and translation. This happens only once.</p><div class="bar"><div id="pb" style="width:5%"></div></div></div>';
+ const d=await dbGet('quran');if(d&&d.v&&d.v.length>6000)return d;
+ app.innerHTML='<h1>Quran Words</h1><div class="card"><p>Downloading the Quran text and translation. This happens only once and can take a minute.</p><div class="bar"><div id="pb" style="width:5%"></div></div><p class="mu" id="pt">0 of 3 parts downloaded</p></div><p class="foot">'+VER+'</p>';
  let n=0;
- const res=await Promise.all(['quran-uthmani','quran-simple','en.sahih'].map(e=>fetch(API+e).then(r=>{if(!r.ok)throw new Error();return r.json()}).then(j=>{n++;$('pb').style.width=(n/3*100)+'%';return j.data.surahs})));
+ const res=await Promise.all(['quran-uthmani','quran-simple','en.sahih'].map(e=>getJSON(API+e).then(j=>{n++;$('pb').style.width=(n/3*100)+'%';$('pt').textContent=n+' of 3 parts downloaded';return j.data.surahs})));
+ $('pt').textContent='Preparing…';
  const sur=[],v=[];
  res[0].forEach((s,si)=>{sur.push({n:s.number,ar:s.name,en:s.englishName,tr:s.englishNameTranslation,start:v.length});
   s.ayahs.forEach((a,ai)=>{let ar=a.text,sm=res[1][si].ayahs[ai].text;
    if(s.number!==1&&ai===0){ar=stripB(ar);sm=stripB(sm)}
    v.push([s.number,a.numberInSurah,ar,sm,res[2][si].ayahs[ai].text])})});
- const out={sur,v};await dbSet('quran',out);return out}
+ const out={sur,v};
+ $('pt').textContent='Saving on your iPad…';
+ await dbSet('quran',out);
+ return out}
 function surOf(i){let s=Q.sur[0];for(const x of Q.sur){if(x.start<=i)s=x;else break}return s}
 function dueList(){const t=today();return Object.keys(S.cards).filter(k=>S.cards[k].due<=t)}
 function newPlan(){S.today={day:today(),from:S.pos,to:Math.min(S.pos+S.per,Q.v.length),done:false,nw:null};save()}
@@ -78,75 +85,4 @@ function home(){onHome=true;plan();const T=S.today,due=dueList().length;
  if(T.to>T.from){const a=Q.v[T.from],b=Q.v[T.to-1];what=`Today's reading: ${esc(surOf(T.from).en)} ${a[0]}:${a[1]} to ${esc(surOf(T.to-1).en)} ${b[0]}:${b[1]}`}
  app.innerHTML=`<h1>Quran Words</h1><div class="mu">Day ${T.done?S.days:S.days+1} · ${pct}% of the Quran read</div><div class="bar"><div style="width:${pct}%"></div></div>
  <div class="stats"><div class="stat"><span class="mu">Reviews due</span><b>${due}</b></div><div class="stat"><span class="mu">Verses today</span><b>${T.done?0:T.to-T.from}</b></div><div class="stat"><span class="mu">Words learned</span><b>${learned}</b></div></div>
- <div class="card">${T.done?`<p>Today's session is complete.</p><div class="row">${due?'<button class="pri" id="rv">Review due words</button>':''}<button id="ra">Read ahead</button></div>`:`<p>${what}</p><div class="row"><button class="pri" id="go">Start today's session</button></div>`}</div>
- <div class="row"><button id="st">Settings and backup</button></div>
- <div class="foot">Quran text from Tanzil.net · Sahih International translation · via alquran.cloud</div>`;
- if($('go'))$('go').onclick=startSession;
- if($('rv'))$('rv').onclick=()=>{onHome=false;review(shuffle(dueList()),home)};
- if($('ra'))$('ra').onclick=()=>{newPlan();startSession()};
- $('st').onclick=settings}
-function startSession(){onHome=false;const d=shuffle(dueList());d.length?review(d,reading,'Review'):reading()}
-function backHTML(k){const c=S.cards[k],v=Q.v[c.ref],m=c.m||G[k];
- const ar=toks(v[3]).map(([r,n])=>n===k?`<mark>${esc(r)}</mark>`:esc(r)).join(' ');
- return `<p style="text-align:center;font-size:22px;font-weight:600;margin:8px 0">${m?esc(m):'<span class="mu">No meaning saved yet</span>'}</p>
- <label>Your own meaning (optional)</label><input id="mi" value="${esc(c.m||'')}" placeholder="${esc(G[k]||'Type the meaning')}">
- <div class="ar" style="font-size:24px;margin-top:14px">${ar}</div><p class="en">${esc(v[4])} <span class="vn">(${v[0]}:${v[1]})</span></p>
- <a href="https://corpus.quran.com/wordbyword.jsp?chapter=${v[0]}&verse=${v[1]}" target="_blank">Word-by-word meaning of this verse</a>`}
-function wireMeaning(k){const i=$('mi');if(i)i.onchange=()=>{S.cards[k].m=i.value.trim();save()}}
-function review(q,next,title){const missed=new Set();
- const show=()=>{if(!q.length){next();return}
-  const k=q[0],c=S.cards[k];
-  app.innerHTML=`<div class="mu">${title||'Review'} · ${q.length} left</div><div class="card"><div class="big">${esc(c.f)}</div><div class="mu" style="text-align:center">Appears ${FREQ[k]||0} times in the Quran</div><div id="back"></div><div class="row" id="btns"><button class="pri" id="sh">Show meaning</button></div></div>`;
-  $('sh').onclick=()=>{$('back').innerHTML=backHTML(k);wireMeaning(k);
-   $('btns').innerHTML='<button id="no">Didn\'t know</button><button class="pri" id="yes">Knew it</button>';
-   $('no').onclick=()=>{c.k=0;c.due=today()+1;missed.add(k);save();q.push(q.shift());show()};
-   $('yes').onclick=()=>{if(!missed.has(k)){c.due=today()+GAP[Math.min(c.k||0,GAP.length-1)];c.k=(c.k||0)+1}save();q.shift();show()}}};
- show()}
-function reading(){const T=S.today;if(T.from>=T.to){finish();return}
- let h='<div class="mu">Today\'s reading</div>',cur=null;
- for(let i=T.from;i<T.to;i++){const v=Q.v[i],s=surOf(i);
-  if(s!==cur){cur=s;h+=`<div class="sh">${s.n}. ${esc(s.en)} <span class="mu">(${esc(s.tr)})</span><div class="ar" style="text-align:center">${esc(s.ar)}</div>${(v[1]===1&&s.n!==1&&s.n!==9)?'<div class="ar" style="text-align:center;font-size:24px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}</div>`}
-  h+=`<div class="card"><div class="ar">${esc(v[2])} <span class="vn">﴿${v[1]}﴾</span></div><p class="en">${esc(v[4])}</p></div>`}
- h+='<button class="pri" style="width:100%" id="dr">Done reading, learn new words</button>';
- app.innerHTML=h;scrollTo(0,0);$('dr').onclick=learnNew}
-function learnNew(){const T=S.today;
- if(!T.nw){const seen=new Set(),list=[];
-  for(let i=T.from;i<T.to;i++)toks(Q.v[i][3]).forEach(([r,n])=>{if(!seen.has(n)&&!S.cards[n]&&(FREQ[n]||0)>=S.mf){seen.add(n);list.push({n,r,i})}});
-  list.sort((a,b)=>FREQ[b.n]-FREQ[a.n]);
-  const pick=list.slice(0,S.nw);T.nw=pick.map(x=>x.n);
-  pick.forEach(x=>{S.cards[x.n]={f:x.r,k:0,due:today(),ref:x.i,m:''}});
-  S.pos=Math.max(S.pos,T.to);save()}
- intro(0)}
-function intro(i){const n=S.today.nw;if(!n.length){finish();return}
- if(i>=n.length){review(shuffle([...n]),finish,'Test new words');return}
- const k=n[i];
- app.innerHTML=`<div class="mu">New word ${i+1} of ${n.length}</div><div class="card"><div class="big">${esc(S.cards[k].f)}</div><div class="mu" style="text-align:center">Appears ${FREQ[k]} times in the Quran</div>${backHTML(k)}<div class="row"><button class="pri" id="nx">${i<n.length-1?'Next word':'Start the test'}</button></div></div>`;
- wireMeaning(k);$('nx').onclick=()=>intro(i+1)}
-function finish(){const T=S.today;if(!T.done){T.done=true;S.days++;save()}
- app.innerHTML=`<h1>Done for today</h1><div class="card"><p>You read ${T.to-T.from} verses and learned ${T.nw?T.nw.length:0} new words.</p><div class="row"><button class="pri" id="hm">Back to home</button></div></div>`;
- $('hm').onclick=home}
-function settings(){onHome=false;
- app.innerHTML=`<h1>Settings</h1><div class="card">
- <label>Verses to read each day</label><input type="number" id="per" min="1" max="300" value="${S.per}">
- <label>New words each day (at most)</label><input type="number" id="nw" min="1" max="30" value="${S.nw}">
- <label>Only teach words that appear at least this many times in the Quran</label><input type="number" id="mf" min="1" max="500" value="${S.mf}">
- <p id="err" style="color:var(--bad);font-size:14px"></p>
- <div class="row"><button id="bk">Cancel</button><button class="pri" id="sv">Save</button></div></div>
- <div class="card"><label>Backup</label><p class="mu">Copy a backup now and then, and keep it in Notes.</p><div class="row"><button id="cp">Copy backup</button><button id="rs">Restore backup</button></div>
- <div class="row"><button id="rz" style="color:var(--bad)">Reset all progress</button></div></div>`;
- $('bk').onclick=home;
- $('sv').onclick=()=>{const p=+$('per').value,w=+$('nw').value,f=+$('mf').value;
-  if(!(p>=1&&p<=300&&w>=1&&w<=30&&f>=1&&f<=500)){$('err').textContent='Check the numbers: verses 1 to 300, words 1 to 30, frequency 1 to 500.';return}
-  S.per=Math.round(p);S.nw=Math.round(w);S.mf=Math.round(f);
-  if(S.today&&!S.today.done&&!S.today.nw)S.today.to=Math.min(S.today.from+S.per,Q.v.length);
-  save();home()};
- $('cp').onclick=()=>{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{$('cp').textContent='Copied'})};
- $('rs').onclick=()=>{const t=prompt('Paste your backup here');if(!t)return;try{const o=JSON.parse(t);if(!o.cards)throw 0;S=o;save();home()}catch(e){alert('That backup could not be read.')}};
- $('rz').onclick=()=>{if(confirm('Delete all progress and start again from Al-Fatiha?')){localStorage.removeItem('qw');load();home()}}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onHome&&Q)home()});
-(async()=>{load();
- try{Q=await getData();Q.v.forEach(x=>toks(x[3]).forEach(([r,n])=>FREQ[n]=(FREQ[n]||0)+1));home()}
- catch(e){app.innerHTML='<h1>Quran Words</h1><div class="card"><p>Couldn\'t download the Quran text. Check your internet connection and try again.</p><div class="row"><button class="pri" id="rt">Try again</button></div></div>';$('rt').onclick=()=>location.reload()}})();
-</script>
-</body>
-</html>
+ <div class="card">${T.done?`<p>Today's session is complete.</p><div class="row">${due?'<button class="pri" id="rv">Review due words</button>':''}<button id="ra">Read ahead</button></div>`:`<p>${what}</p>
