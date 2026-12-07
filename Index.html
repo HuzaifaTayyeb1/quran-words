@@ -43,18 +43,27 @@ label{display:block;margin:14px 0 4px;font-size:15px;color:var(--mu)}
 .cx h3.u{font-family:'Noto Nastaliq Urdu',serif;direction:rtl;text-align:right;font-weight:600;line-height:2.2}
 .scr{max-height:55vh;overflow:auto;font-size:15px;line-height:1.7;white-space:pre-line}
 .scr.ur{font-size:17px;line-height:2.3}
+.sec{font-size:19px;font-weight:600;margin:0 0 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px}
+.us{white-space:nowrap;font-family:'Noto Nastaliq Urdu',serif;font-size:16px;color:var(--ac);font-weight:400}
+.um{text-align:center;font-family:'Noto Nastaliq Urdu',serif;direction:rtl;font-size:24px;font-weight:600;line-height:2.2;margin:8px 0}
+.ul{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif}
+.wg{display:flex;flex-wrap:wrap;direction:rtl;gap:8px;margin-top:10px}
+.wd{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;text-align:center;background:var(--bg)}
+.wa{font-family:Amiri,serif;font-size:22px;line-height:1.8}
+.wu{font-family:'Noto Nastaliq Urdu',serif;font-size:14px;line-height:2;color:var(--mu)}
 select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
 </style>
 </head>
 
-<body><main id="app"><p>Loading…</p><p class="foot">v3</p></main>
+<body><main id="app"><p>Loading…</p><p class="foot">v4</p></main>
 <script>
-const VER='v3';
+const VER='v4';
 const API='https://api.alquran.cloud/v1/quran/';
 const UR='ur.jalandhry';
 const TAF=['https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/','https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'];
 const GAP=[1,1,1,1,1,1,1,3,4,7,10,15,30,45,60,90,120,180];
 const G={"من":"from / who (min / man)","في":"in","ما":"what / not / that which","الله":"Allah","لا":"no, not","الذين":"those who","ان":"indeed / if / that (inna / in / an)","على":"on, upon","الى":"to, towards","قال":"he said","قالوا":"they said","كان":"he / it was","كانوا":"they were","امنوا":"they believed / believe!","كفروا":"they disbelieved","يوم":"day","الارض":"the earth","السماء":"the sky","السماوات":"the heavens","السموات":"the heavens","قوم":"a people, nation","عليم":"All-Knowing","الكتاب":"the Book","هو":"he","هم":"they","انت":"you","نحن":"we","انا":"I / indeed We","هذا":"this","ذلك":"that","الذي":"the one who","اذا":"when (future)","اذ":"when (past)","لم":"did not","لن":"will never","قد":"certainly, already","ثم":"then","او":"or","بل":"rather, nay","كل":"all, every","شيء":"thing","عند":"with, near","بين":"between","مع":"with","عن":"about, away from","حتى":"until","الناس":"mankind, people","رسول":"messenger","ايات":"signs, verses","اياتنا":"Our signs / verses","عذاب":"punishment","الجنة":"Paradise","النار":"the Fire","الحق":"the truth","الدين":"religion / judgment","قلوبهم":"their hearts","نفس":"soul, self","العلم":"knowledge","هدى":"guidance","رحمة":"mercy","رحيم":"Most Merciful","الرحيم":"the Most Merciful","الرحمن":"the Most Gracious","غفور":"Most Forgiving","حكيم":"All-Wise","قدير":"All-Powerful","اجر":"reward","الصلاة":"the prayer","الزكاة":"the zakah (charity)","عملوا":"they did","الصالحات":"righteous deeds","يعلمون":"they know","جاء":"he came","جاءهم":"came to them","ارسلنا":"We sent","خلق":"he created","جعل":"he made, placed","انزل":"he sent down","اتقوا":"be mindful of Allah","اعبدوا":"worship!","قل":"say!","ايها":"O (you)","يا":"O","الظالمين":"the wrongdoers","المؤمنين":"the believers","الاخرة":"the Hereafter","انما":"only, indeed","لكم":"for you","عليكم":"upon you","لهم":"for them","له":"for him / it","به":"with it / him","عليهم":"upon them","عليه":"upon him","منهم":"from them","منه":"from him / it","انه":"indeed he / it","فيها":"in it","الا":"except / indeed","ولا":"and not","وما":"and what / and not","ومن":"and whoever / and from","العالمين":"the worlds","تعملون":"you do","يؤمنون":"they believe","شاء":"willed","وان":"and if / and indeed","فان":"then if / then indeed","اليه":"to him","اليك":"to you","كنتم":"you were","عظيم":"great","اليم":"painful","مبين":"clear","رب":"Lord","ربك":"your Lord","ربهم":"their Lord","ربنا":"our Lord","ربكم":"your Lord (plural)"};
+const GU={"من":"سے / جو، جس نے (مِن / مَن)","في":"میں","ما":"کیا / نہیں / جو کچھ","الله":"اللہ","لا":"نہیں، نہ","الذين":"وہ لوگ جو","ان":"بے شک / اگر / کہ (اِنَّ / اِن / اَن)","على":"پر، اوپر","الى":"کی طرف، تک","قال":"اس نے کہا","قالوا":"انہوں نے کہا","كان":"وہ تھا","كانوا":"وہ (سب) تھے","امنوا":"وہ ایمان لائے / ایمان لاؤ","كفروا":"انہوں نے کفر کیا","يوم":"دن","الارض":"زمین","السماء":"آسمان","السماوات":"آسمانوں","السموات":"آسمانوں","قوم":"قوم، لوگ","عليم":"خوب جاننے والا","الكتاب":"کتاب","هو":"وہ (ایک مرد)","هم":"وہ (سب)","انت":"تُو، آپ","نحن":"ہم","انا":"میں / بے شک ہم","هذا":"یہ","ذلك":"وہ، یہ","الذي":"وہ جو، جس نے","اذا":"جب (آئندہ)","اذ":"جب (گزرا ہوا)","لم":"نہیں (کیا)","لن":"ہرگز نہیں (کرے گا)","قد":"یقیناً، تحقیق","ثم":"پھر","او":"یا","بل":"بلکہ","كل":"ہر، سب","شيء":"چیز","عند":"پاس","بين":"درمیان","مع":"ساتھ","عن":"سے، کے بارے میں","حتى":"یہاں تک کہ","الناس":"لوگ، انسان","رسول":"رسول، پیغمبر","ايات":"نشانیاں، آیتیں","اياتنا":"ہماری آیتیں / نشانیاں","عذاب":"عذاب","الجنة":"جنت","النار":"آگ، دوزخ","الحق":"حق، سچ","الدين":"دین / بدلے (کا دن)","قلوبهم":"ان کے دل","نفس":"جان، نفس","العلم":"علم","هدى":"ہدایت","رحمة":"رحمت","رحيم":"نہایت رحم کرنے والا","الرحيم":"نہایت رحم کرنے والا","الرحمن":"بڑا مہربان","غفور":"بخشنے والا","حكيم":"حکمت والا","قدير":"قدرت والا","اجر":"اجر، بدلہ","الصلاة":"نماز","الزكاة":"زکوٰۃ","عملوا":"انہوں نے عمل کیے","الصالحات":"نیک اعمال","يعلمون":"وہ جانتے ہیں","جاء":"وہ آیا","جاءهم":"ان کے پاس آیا","ارسلنا":"ہم نے بھیجا","خلق":"اس نے پیدا کیا","جعل":"اس نے بنایا، رکھا","انزل":"اس نے نازل کیا","اتقوا":"(اللہ سے) ڈرو، تقویٰ اختیار کرو","اعبدوا":"عبادت کرو","قل":"کہہ دیجیے","ايها":"اے","يا":"اے","الظالمين":"ظالموں","المؤمنين":"مومنوں","الاخرة":"آخرت","انما":"صرف، بے شک","لكم":"تمہارے لیے","عليكم":"تم پر","لهم":"ان کے لیے","له":"اس کے لیے","به":"اس کے ساتھ / اس پر","عليهم":"ان پر","عليه":"اس پر","منهم":"ان میں سے","منه":"اس سے، اس میں سے","انه":"بے شک وہ","فيها":"اس میں","الا":"سوائے / خبردار، بے شک","ولا":"اور نہ","وما":"اور جو / اور نہیں","ومن":"اور جو / اور سے","العالمين":"تمام جہانوں","تعملون":"تم کرتے ہو","يؤمنون":"وہ ایمان لاتے ہیں","شاء":"اس نے چاہا","وان":"اور اگر / اور بے شک","فان":"پھر اگر / پس بے شک","اليه":"اس کی طرف","اليك":"آپ کی طرف","كنتم":"تم تھے","عظيم":"بڑا","اليم":"دردناک","مبين":"کھلا، واضح","رب":"رب، پروردگار","ربك":"آپ کا رب","ربهم":"ان کا رب","ربنا":"ہمارا رب","ربكم":"تمہارا رب"};
 const app=document.getElementById('app');
 let Q=null,FREQ={},S,onHome=false;const ASB={};
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5)};
@@ -132,33 +141,65 @@ async function showTafsir(i){
  catch(e){el.innerHTML=`<p class="mu">Couldn't load the tafsir. Check your internet connection.</p><button class="cb" data-taf="${i}">Try again</button>`}}
 const ctxHTML=i=>`<button class="cb" data-ctx="${i}">شانِ نزول · Context</button><div class="cx" id="cx${i}" hidden></div>`;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-ctx]');if(c){showCtx(+c.dataset.ctx,c);return}
- const t=e.target.closest('[data-taf]');if(t)showTafsir(+t.dataset.taf)});
+ const t=e.target.closest('[data-taf]');if(t){showTafsir(+t.dataset.taf);return}
+ const w=e.target.closest('[data-wbw]');if(w)showWbw(+w.dataset.wbw,w)});
 
-function dueList(){const t=today();return Object.keys(S.cards).filter(k=>S.cards[k].due<=t)}
-function newPlan(){S.today={day:today(),from:S.pos,to:Math.min(S.pos+S.per,Q.v.length),done:false,nw:null};save()}
+// ---- Urdu word meanings ----
+// Word-by-word Urdu from quran.com, saved on the device per verse.
+async function wbw(i){const v=Q.v[i],key=v[0]+':'+v[1];let w=await dbGet('wbw'+key);
+ if(!w){const j=await getJSON(`https://api.quran.com/api/v4/verses/by_key/${key}?words=true&language=ur&word_fields=text_imlaei`,30000);
+  if(!j||!j.verse)throw new Error('no data');
+  w=j.verse.words.filter(x=>x.char_type_name==='word').map(x=>[x.text_imlaei||x.text||'',(x.translation&&x.translation.text)||'']);
+  await dbSet('wbw'+key,w)}
+ return w}
+const meaningOf=(k,c)=>c.m||GU[k]||c.u||'';
+async function fillMeaning(k){const c=S.cards[k],el=$('mn');if(!el||meaningOf(k,c))return;
+ el.innerHTML='<span class="mu">معنی لوڈ ہو رہا ہے…</span>';
+ try{const w=await wbw(c.ref),hit=w.find(x=>norm(x[0])===k);
+  if(hit&&hit[1]){c.u=hit[1];save()}
+  if($('mn')===el)el.innerHTML=c.u?esc(c.u):'<span class="mu">معنی نہیں ملا — نیچے اپنا معنی لکھ لیں</span>'}
+ catch(e){if($('mn')===el)el.innerHTML='<span class="mu">معنی لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔</span>'}}
+async function showWbw(i,btn){const el=$('wb'+i);if(!el)return;
+ if(el.dataset.open){el.hidden=!el.hidden;return}
+ el.hidden=false;el.innerHTML='<p class="mu">لوڈ ہو رہا ہے…</p>';
+ try{const w=await wbw(i);el.dataset.open=1;
+  el.innerHTML='<div class="wg">'+w.map(([a,u])=>`<div class="wd"><div class="wa">${esc(a)}</div><div class="wu">${esc(u)}</div></div>`).join('')+'</div>'}
+ catch(e){el.innerHTML='<p class="mu">لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ دبائیں۔</p>'}}
+const wbwHTML=i=>`<button class="cb" data-wbw="${i}">لفظ بہ لفظ اردو معنی</button><div id="wb${i}" hidden></div>`;
+
+function dueList(){const t=today();return Object.keys(S.cards).filter(k=>!S.cards[k].n&&S.cards[k].due<=t)}
+function newPlan(){S.today={day:today(),from:S.pos,to:Math.min(S.pos+S.per,Q.v.length),done:false};save()}
 function plan(){if(!S.today||(S.today.day!==today()&&S.today.done))newPlan()}
 function home(){onHome=true;plan();const T=S.today,due=dueList().length;
- const pct=Math.round(S.pos/Q.v.length*1000)/10,learned=Object.keys(S.cards).length;
- let what='You have finished the whole Quran. Reviews continue each day.';
- if(T.to>T.from){const a=Q.v[T.from],b=Q.v[T.to-1];what=`Today's reading: ${esc(surOf(T.from).en)} ${a[0]}:${a[1]} to ${esc(surOf(T.to-1).en)} ${b[0]}:${b[1]}`}
- app.innerHTML=`<h1>Quran Words</h1><div class="mu">Day ${T.done?S.days:S.days+1} · ${pct}% of the Quran read</div><div class="bar"><div style="width:${pct}%"></div></div>
- <div class="stats"><div class="stat"><span class="mu">Reviews due</span><b>${due}</b></div><div class="stat"><span class="mu">Verses today</span><b>${T.done?0:T.to-T.from}</b></div><div class="stat"><span class="mu">Words learned</span><b>${learned}</b></div></div>
- <div class="card">${T.done?`<p>Today's session is complete.</p><div class="row">${due?'<button class="pri" id="rv">Review due words</button>':''}<button id="ra">Read ahead</button></div>`:`<p>${what}</p><div class="row"><button class="pri" id="go">Start today's session</button></div>`}</div>
+ const pct=Math.round(S.pos/Q.v.length*1000)/10,learned=Object.keys(S.cards).filter(k=>!S.cards[k].n).length;
+ const W=S.wt&&S.wt.day===today()?S.wt:null,pend=W?W.nw.filter(k=>S.cards[k]&&S.cards[k].n).length:0,avail=newCands().length;
+ const newToday=W?pend:Math.min(S.nw,avail),wDone=W&&W.done&&!due&&!pend;
+ let what='You have finished the whole Quran. Your word reviews continue each day.';
+ if(T.to>T.from){const a=Q.v[T.from],b=Q.v[T.to-1];what=`Today: ${esc(surOf(T.from).en)} ${a[0]}:${a[1]} to ${esc(surOf(T.to-1).en)} ${b[0]}:${b[1]} (${T.to-T.from} verses)`}
+ let rd;
+ if(T.done)rd=`<p>Today's reading is done ✓</p><div class="row"><button id="ra">Read ahead</button></div>`;
+ else rd=`<p>${what}</p>${T.to>T.from?'<div class="row"><button class="pri" id="go">Start reading</button></div>':''}`;
+ let wd;
+ if(!S.pos&&!learned&&!pend)wd=`<p class="mu">Words are taken from the verses you have read. Read your first portion, then come back here.</p>`;
+ else if(wDone||(!due&&!newToday))wd=`<p>Today's words are done ✓</p>${avail?'<div class="row"><button id="mw">Learn more words</button></div>':''}`;
+ else wd=`<p>${due} word${due===1?'':'s'} to review · ${newToday} new word${newToday===1?'':'s'}</p><div class="row"><button class="pri" id="sw">Start memorizing</button></div>`;
+ app.innerHTML=`<h1>Quran Words</h1><div class="mu">Day ${T.done?S.days:S.days+1} · ${pct}% of the Quran read · ${learned} words learned</div><div class="bar"><div style="width:${pct}%"></div></div>
+ <div class="card"><h2 class="sec">Read Quran <span class="us">قرآن پڑھیں</span></h2>${rd}</div>
+ <div class="card"><h2 class="sec">Memorize words <span class="us">الفاظ اور معنی یاد کریں</span></h2>${wd}</div>
  <div class="row"><button id="st">Settings and backup</button></div>
- <div class="foot">Quran text from Tanzil.net · Sahih International & Fateh Muhammad Jalandhry translations via alquran.cloud · Asbab al-Nuzul (al-Wahidi) & Tafsir Ibn Kathir (Urdu) via spa5k/tafsir_api · ${VER}</div>`;
- if($('go'))$('go').onclick=startSession;
- if($('rv'))$('rv').onclick=()=>{onHome=false;review(shuffle(dueList()),home)};
- if($('ra'))$('ra').onclick=()=>{newPlan();startSession()};
+ <div class="foot">Quran text from Tanzil.net · Sahih International & Fateh Muhammad Jalandhry translations via alquran.cloud · Urdu word-by-word via quran.com · Asbab al-Nuzul (al-Wahidi) & Tafsir Ibn Kathir (Urdu) via spa5k/tafsir_api · ${VER}</div>`;
+ if($('go'))$('go').onclick=()=>{onHome=false;reading()};
+ if($('ra'))$('ra').onclick=()=>{onHome=false;newPlan();reading()};
+ if($('sw'))$('sw').onclick=startWords;
+ if($('mw'))$('mw').onclick=moreWords;
  $('st').onclick=settings}
 
-function startSession(){onHome=false;const d=shuffle(dueList());d.length?review(d,reading,'Review'):reading()}
-function backHTML(k){const c=S.cards[k],v=Q.v[c.ref],m=c.m||G[k];
+function backHTML(k){const c=S.cards[k],v=Q.v[c.ref],m=meaningOf(k,c);
  const ar=toks(v[3]).map(([r,n])=>n===k?`<mark>${esc(r)}</mark>`:esc(r)).join(' ');
- return `<p style="text-align:center;font-size:22px;font-weight:600;margin:8px 0">${m?esc(m):'<span class="mu">No meaning saved yet</span>'}</p>
- <label>Your own meaning (optional)</label><input id="mi" value="${esc(c.m||'')}" placeholder="${esc(G[k]||'Type the meaning')}">
- <div class="ar" style="font-size:24px;margin-top:14px">${ar}</div>${trHTML(v)}<p class="vn">(${v[0]}:${v[1]})</p>
- <a href="https://corpus.quran.com/wordbyword.jsp?chapter=${v[0]}&verse=${v[1]}" target="_blank">Word-by-word meaning of this verse</a>`}
-function wireMeaning(k){const i=$('mi');if(i)i.onchange=()=>{S.cards[k].m=i.value.trim();save()}}
+ return `<p class="um" id="mn">${m?esc(m):'<span class="mu">…</span>'}</p>
+ <label class="ul">اپنا معنی (اختیاری)</label><input id="mi" dir="rtl" value="${esc(c.m||'')}" placeholder="${esc(GU[k]||c.u||'معنی لکھیں')}">
+ <div class="ar" style="font-size:24px;margin-top:14px">${ar}</div>${trHTML(v)}<p class="vn">(${v[0]}:${v[1]})</p>${wbwHTML(c.ref)}`}
+function wireMeaning(k){fillMeaning(k);const i=$('mi');if(i)i.onchange=()=>{S.cards[k].m=i.value.trim();save();const el=$('mn');if(el)el.textContent=meaningOf(k,S.cards[k])||'…'}}
 function review(q,next,title){const missed=new Set();
  const show=()=>{if(!q.length){next();return}
   const k=q[0],c=S.cards[k];
@@ -168,29 +209,41 @@ function review(q,next,title){const missed=new Set();
    $('no').onclick=()=>{c.k=0;c.due=today()+1;missed.add(k);save();q.push(q.shift());show()};
    $('yes').onclick=()=>{if(!missed.has(k)){c.due=today()+GAP[Math.min(c.k||0,GAP.length-1)];c.k=(c.k||0)+1}save();q.shift();show()}}};
  show()}
-function reading(){const T=S.today;if(T.from>=T.to){finish();return}
- let h='<div class="mu">Today\'s reading</div>',cur=null;
+// ---- Read Quran ----
+function reading(){const T=S.today;if(T.from>=T.to){home();return}
+ let h='<div class="row" style="margin-top:0"><button id="hb">← Home</button></div><div class="mu" style="margin-top:12px">Today\'s reading</div>',cur=null;
  for(let i=T.from;i<T.to;i++){const v=Q.v[i],s=surOf(i);
   if(s!==cur){cur=s;h+=`<div class="sh">${s.n}. ${esc(s.en)} <span class="mu">(${esc(s.tr)})</span><div class="ar" style="text-align:center">${esc(s.ar)}</div>${(v[1]===1&&s.n!==1&&s.n!==9)?'<div class="ar" style="text-align:center;font-size:24px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}</div>`}
-  h+=`<div class="card"><div class="ar">${esc(v[2])} <span class="vn">﴿${v[1]}﴾</span></div>${trHTML(v)}${ctxHTML(i)}</div>`}
- h+='<button class="pri" style="width:100%" id="dr">Done reading, learn new words</button>';
- app.innerHTML=h;scrollTo(0,0);$('dr').onclick=learnNew}
-function learnNew(){const T=S.today;
- if(!T.nw){const seen=new Set(),list=[];
-  for(let i=T.from;i<T.to;i++)toks(Q.v[i][3]).forEach(([r,n])=>{if(!seen.has(n)&&!S.cards[n]&&(FREQ[n]||0)>=S.mf){seen.add(n);list.push({n,r,i})}});
-  list.sort((a,b)=>FREQ[b.n]-FREQ[a.n]);
-  const pick=list.slice(0,S.nw);T.nw=pick.map(x=>x.n);
-  pick.forEach(x=>{S.cards[x.n]={f:x.r,k:0,due:today(),ref:x.i,m:''}});
-  S.pos=Math.max(S.pos,T.to);save()}
- intro(0)}
-function intro(i){const n=S.today.nw;if(!n.length){finish();return}
- if(i>=n.length){review(shuffle([...n]),finish,'Test new words');return}
- const k=n[i];
+  h+=`<div class="card"><div class="ar">${esc(v[2])} <span class="vn">﴿${v[1]}﴾</span></div>${trHTML(v)}${wbwHTML(i)} ${ctxHTML(i)}</div>`}
+ h+='<button class="pri" style="width:100%" id="dr">Done reading ✓</button>';
+ app.innerHTML=h;scrollTo(0,0);$('hb').onclick=home;$('dr').onclick=finishReading}
+function finishReading(){const T=S.today;
+ if(!T.done){T.done=true;S.pos=Math.max(S.pos,T.to);if(S.lastRead!==today()){S.days++;S.lastRead=today()}save()}
+ app.innerHTML=`<h1>Reading done</h1><div class="card"><p>You read ${T.to-T.from} verses today. The words from them are now ready in Memorize words.</p><div class="row"><button id="hm">Home</button><button class="pri" id="sw">Memorize words</button></div></div>`;
+ scrollTo(0,0);$('hm').onclick=home;$('sw').onclick=startWords}
+
+// ---- Memorize words ----
+// New words come from verses already read; the most common words come first.
+function newCands(){const seen=new Set(),list=[];
+ for(let i=0;i<S.pos;i++)toks(Q.v[i][3]).forEach(([r,n])=>{if(!seen.has(n)&&!S.cards[n]&&(FREQ[n]||0)>=S.mf){seen.add(n);list.push({n,r,i})}});
+ return list.sort((a,b)=>FREQ[b.n]-FREQ[a.n])}
+function pickNew(n){const pick=newCands().slice(0,n);
+ pick.forEach(x=>{S.cards[x.n]={f:x.r,k:0,due:today(),ref:x.i,m:'',n:1}});return pick.map(x=>x.n)}
+const pendingNew=()=>(S.wt&&S.wt.day===today()?S.wt.nw:[]).filter(k=>S.cards[k]&&S.cards[k].n);
+function startWords(){onHome=false;
+ if(!S.wt||S.wt.day!==today())S.wt={day:today(),nw:pickNew(S.nw),done:false};
+ save();const d=shuffle(dueList());
+ d.length?review(d,()=>intro(0,pendingNew()),'Review'):intro(0,pendingNew())}
+function moreWords(){onHome=false;S.wt.nw=S.wt.nw.concat(pickNew(S.nw));S.wt.done=false;save();intro(0,pendingNew())}
+function intro(i,n){if(!n.length){finishWords();return}
+ if(i>=n.length){review(shuffle([...n]),finishWords,'Test new words');return}
+ const k=n[i];delete S.cards[k].n;save();
  app.innerHTML=`<div class="mu">New word ${i+1} of ${n.length}</div><div class="card"><div class="big">${esc(S.cards[k].f)}</div><div class="mu" style="text-align:center">Appears ${FREQ[k]} times in the Quran</div>${backHTML(k)}<div class="row"><button class="pri" id="nx">${i<n.length-1?'Next word':'Start the test'}</button></div></div>`;
- wireMeaning(k);$('nx').onclick=()=>intro(i+1)}
-function finish(){const T=S.today;if(!T.done){T.done=true;S.days++;save()}
- app.innerHTML=`<h1>Done for today</h1><div class="card"><p>You read ${T.to-T.from} verses and learned ${T.nw?T.nw.length:0} new words.</p><div class="row"><button class="pri" id="hm">Back to home</button></div></div>`;
- $('hm').onclick=home}
+ wireMeaning(k);$('nx').onclick=()=>intro(i+1,n)}
+function finishWords(){if(S.wt){S.wt.done=true;save()}
+ const more=newCands().length;
+ app.innerHTML=`<h1>Words done for today</h1><div class="card"><p>All your words for today are finished.</p><div class="row"><button class="pri" id="hm">Home</button>${more?'<button id="mw">Learn more words</button>':''}</div></div>`;
+ scrollTo(0,0);$('hm').onclick=home;if($('mw'))$('mw').onclick=moreWords}
 function settings(){onHome=false;
  app.innerHTML=`<h1>Settings</h1><div class="card">
  <label>Translation to show</label><select id="lg"><option value="both"${S.lang==='both'?' selected':''}>English and Urdu</option><option value="ur"${S.lang==='ur'?' selected':''}>Urdu only (اردو)</option><option value="en"${S.lang==='en'?' selected':''}>English only</option></select>
@@ -205,7 +258,7 @@ function settings(){onHome=false;
  $('sv').onclick=()=>{const p=+$('per').value,w=+$('nw').value,f=+$('mf').value;
   if(!(p>=1&&p<=300&&w>=1&&w<=30&&f>=1&&f<=500)){$('err').textContent='Check the numbers: verses 1 to 300, words 1 to 30, frequency 1 to 500.';return}
   S.per=Math.round(p);S.nw=Math.round(w);S.mf=Math.round(f);S.lang=$('lg').value;
-  if(S.today&&!S.today.done&&!S.today.nw)S.today.to=Math.min(S.today.from+S.per,Q.v.length);
+  if(S.today&&!S.today.done)S.today.to=Math.min(S.today.from+S.per,Q.v.length);
   save();home()};
  $('cp').onclick=()=>{navigator.clipboard.writeText(JSON.stringify(S)).then(()=>{$('cp').textContent='Copied'})};
  $('rs').onclick=()=>{const t=prompt('Paste your backup here');if(!t)return;try{const o=JSON.parse(t);if(!o.cards)throw 0;S=o;if(!S.lang)S.lang='both';save();home()}catch(e){alert('That backup could not be read.')}};
