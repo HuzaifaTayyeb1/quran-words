@@ -47,17 +47,25 @@ label{display:block;margin:14px 0 4px;font-size:15px;color:var(--mu)}
 .us{white-space:nowrap;font-family:'Noto Nastaliq Urdu',serif;font-size:16px;color:var(--ac);font-weight:400}
 .um{text-align:center;font-family:'Noto Nastaliq Urdu',serif;direction:rtl;font-size:24px;font-weight:600;line-height:2.2;margin:8px 0}
 .ul{direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif}
-.wg{display:flex;flex-wrap:wrap;direction:rtl;gap:8px;margin-top:10px}
-.wd{border:1px solid var(--bd);border-radius:10px;padding:6px 10px;text-align:center;background:var(--bg)}
-.wa{font-family:Amiri,serif;font-size:22px;line-height:1.8}
-.wu{font-family:'Noto Nastaliq Urdu',serif;font-size:14px;line-height:2;color:var(--mu)}
+.wg{display:flex;flex-wrap:wrap;direction:rtl;gap:6px;margin-top:6px}
+.wd{border:1px solid var(--bd);border-radius:10px;padding:4px 8px;text-align:center;background:var(--bg);min-width:52px}
+.wa{font-family:Amiri,serif;font-size:26px;line-height:1.8}
+.wu{font-family:'Noto Nastaliq Urdu',serif;font-size:13px;line-height:2;color:var(--mu)}
+.wn{font-size:11px;color:var(--mu);direction:ltr}
+.wd.ve{border:none;background:none;display:flex;align-items:center}.wd.ve .wa{color:var(--ac);font-size:22px}
+.wd.wf{background:#fdf0dc;border-color:#e3b06a}.wd.wf .wa{color:#9a5b0b}.wd.wf .wu{color:#7a4a10}
+.wd.wl{background:var(--acbg);border-color:var(--ac)}.wd.wl .wa{color:var(--ac)}
+.wd.wh{background:var(--ac);border-color:var(--ac)}.wd.wh .wa,.wd.wh .wu,.wd.wh .wn{color:#fff}
+@media(prefers-color-scheme:dark){.wd.wf{background:#3d2a10;border-color:#8a5a1c}.wd.wf .wa{color:#f2b766}.wd.wf .wu{color:#e3c08f}}
+.lg{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px 14px;margin:10px 0;direction:rtl;text-align:right;font-family:'Noto Nastaliq Urdu',serif;font-size:14px;line-height:2.2}
+.lg .wd{display:inline-block;font-size:13px;padding:0 8px;margin-left:6px}.lg p{margin:4px 0 0;color:var(--mu)}
 select{font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%}
 </style>
 </head>
 
-<body><main id="app"><p>Loading…</p><p class="foot">v4</p></main>
+<body><main id="app"><p>Loading…</p><p class="foot">v5</p></main>
 <script>
-const VER='v4';
+const VER='v5';
 const API='https://api.alquran.cloud/v1/quran/';
 const UR='ur.jalandhry';
 const TAF=['https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/','https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/'];
@@ -142,30 +150,37 @@ async function showTafsir(i){
 const ctxHTML=i=>`<button class="cb" data-ctx="${i}">شانِ نزول · Context</button><div class="cx" id="cx${i}" hidden></div>`;
 document.addEventListener('click',e=>{const c=e.target.closest('[data-ctx]');if(c){showCtx(+c.dataset.ctx,c);return}
  const t=e.target.closest('[data-taf]');if(t){showTafsir(+t.dataset.taf);return}
- const w=e.target.closest('[data-wbw]');if(w)showWbw(+w.dataset.wbw,w)});
+ const g=e.target.closest('[data-rg]');if(g){e.preventDefault();const i=+g.dataset.rg,el=$('av'+i);if(el){const r=el.querySelector('.rt');if(r)r.remove()}fillGrids([i],g.dataset.hl||null)}});
 
 // ---- Urdu word meanings ----
-// Word-by-word Urdu from quran.com, saved on the device per verse.
-async function wbw(i){const v=Q.v[i],key=v[0]+':'+v[1];let w=await dbGet('wbw'+key);
- if(!w){const j=await getJSON(`https://api.quran.com/api/v4/verses/by_key/${key}?words=true&language=ur&word_fields=text_imlaei`,30000);
+// Word-by-word Urdu from quran.com, saved on the device per verse: [imlaei, urdu, uthmani].
+async function wbw(i){const v=Q.v[i],key=v[0]+':'+v[1];let w=await dbGet('wbw2:'+key);
+ if(!w){const j=await getJSON(`https://api.quran.com/api/v4/verses/by_key/${key}?words=true&language=ur&word_fields=text_imlaei,text_uthmani`,30000);
   if(!j||!j.verse)throw new Error('no data');
-  w=j.verse.words.filter(x=>x.char_type_name==='word').map(x=>[x.text_imlaei||x.text||'',(x.translation&&x.translation.text)||'']);
-  await dbSet('wbw'+key,w)}
+  w=j.verse.words.filter(x=>x.char_type_name==='word').map(x=>[x.text_imlaei||x.text||'',(x.translation&&x.translation.text)||'',x.text_uthmani||x.text||x.text_imlaei||'']);
+  await dbSet('wbw2:'+key,w)}
  return w}
+// Match quran.com words to the app's own word keys (by position when the counts agree).
+function keysFor(i,w){const t=toks(Q.v[i][3]);return w.map((x,j)=>t.length===w.length?t[j][1]:norm(x[0]))}
 const meaningOf=(k,c)=>c.m||GU[k]||c.u||'';
 async function fillMeaning(k){const c=S.cards[k],el=$('mn');if(!el||meaningOf(k,c))return;
  el.innerHTML='<span class="mu">معنی لوڈ ہو رہا ہے…</span>';
- try{const w=await wbw(c.ref),hit=w.find(x=>norm(x[0])===k);
-  if(hit&&hit[1]){c.u=hit[1];save()}
+ try{const w=await wbw(c.ref),ks=keysFor(c.ref,w),j=ks.indexOf(k);
+  if(j>=0&&w[j][1]){c.u=w[j][1];save()}
   if($('mn')===el)el.innerHTML=c.u?esc(c.u):'<span class="mu">معنی نہیں ملا — نیچے اپنا معنی لکھ لیں</span>'}
  catch(e){if($('mn')===el)el.innerHTML='<span class="mu">معنی لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کریں۔</span>'}}
-async function showWbw(i,btn){const el=$('wb'+i);if(!el)return;
- if(el.dataset.open){el.hidden=!el.hidden;return}
- el.hidden=false;el.innerHTML='<p class="mu">لوڈ ہو رہا ہے…</p>';
- try{const w=await wbw(i);el.dataset.open=1;
-  el.innerHTML='<div class="wg">'+w.map(([a,u])=>`<div class="wd"><div class="wa">${esc(a)}</div><div class="wu">${esc(u)}</div></div>`).join('')+'</div>'}
- catch(e){el.innerHTML='<p class="mu">لوڈ نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ دبائیں۔</p>'}}
-const wbwHTML=i=>`<button class="cb" data-wbw="${i}">لفظ بہ لفظ اردو معنی</button><div id="wb${i}" hidden></div>`;
+// Word status: learned (in your word list), frequent (will come to Memorize words), or other.
+function wstat(n){const c=S.cards[n];if(c&&!c.n)return'wl';if((FREQ[n]||0)>=S.mf)return'wf';return''}
+function gridHTML(i,w,hl){const ks=keysFor(i,w),v=Q.v[i];
+ return '<div class="wg">'+w.map(([im,u,ut],j)=>{const n=ks[j],st=hl&&n===hl?'wh':wstat(n),f=FREQ[n]||0;
+  return `<div class="wd ${st}"><div class="wa">${esc(ut)}</div><div class="wu">${esc(u)}</div>${st&&f>1?`<div class="wn">×${f}</div>`:''}</div>`}).join('')+`<div class="wd ve"><div class="wa">﴿${v[1]}﴾</div></div></div>`}
+// Fill word-by-word grids for verses i in list, a few at a time.
+async function fillGrids(list,hl){let p=0;const run=async()=>{while(p<list.length){const i=list[p++],el=$('av'+i);if(!el||el.dataset.g)continue;
+  try{const w=await wbw(i);const e2=$('av'+i);if(e2){e2.dataset.g=1;e2.className='';e2.innerHTML=gridHTML(i,w,hl)}}
+  catch(e){const e2=$('av'+i);if(e2&&!e2.querySelector('.rt'))e2.insertAdjacentHTML('beforeend',`<p class="mu rt" style="direction:ltr;text-align:left;font-size:13px;font-family:system-ui">Word meanings couldn't load (check internet). <a href="#" data-rg="${i}">Try again</a></p>`)}}};
+ await Promise.all([run(),run(),run(),run()])}
+const plainAr=i=>`<div class="ar" id="av${i}">${esc(Q.v[i][2])} <span class="vn">﴿${Q.v[i][1]}﴾</span></div>`;
+const LEGEND=`<div class="lg"><span class="wd wf">بار بار آنے والا لفظ</span> <span class="wd wl">یاد کیا ہوا لفظ</span><p>رنگین الفاظ قرآن میں بار بار آتے ہیں (×گنتی)۔ یہی الفاظ "الفاظ یاد کریں" میں ترجمے کے ساتھ آئیں گے۔</p></div>`;
 
 function dueList(){const t=today();return Object.keys(S.cards).filter(k=>!S.cards[k].n&&S.cards[k].due<=t)}
 function newPlan(){S.today={day:today(),from:S.pos,to:Math.min(S.pos+S.per,Q.v.length),done:false};save()}
@@ -196,10 +211,11 @@ function home(){onHome=true;plan();const T=S.today,due=dueList().length;
 
 function backHTML(k){const c=S.cards[k],v=Q.v[c.ref],m=meaningOf(k,c);
  const ar=toks(v[3]).map(([r,n])=>n===k?`<mark>${esc(r)}</mark>`:esc(r)).join(' ');
+ const ex=`<div class="ar" id="av${c.ref}" style="font-size:24px;margin-top:14px">${ar}</div>`;
  return `<p class="um" id="mn">${m?esc(m):'<span class="mu">…</span>'}</p>
  <label class="ul">اپنا معنی (اختیاری)</label><input id="mi" dir="rtl" value="${esc(c.m||'')}" placeholder="${esc(GU[k]||c.u||'معنی لکھیں')}">
- <div class="ar" style="font-size:24px;margin-top:14px">${ar}</div>${trHTML(v)}<p class="vn">(${v[0]}:${v[1]})</p>${wbwHTML(c.ref)}`}
-function wireMeaning(k){fillMeaning(k);const i=$('mi');if(i)i.onchange=()=>{S.cards[k].m=i.value.trim();save();const el=$('mn');if(el)el.textContent=meaningOf(k,S.cards[k])||'…'}}
+ <p class="mu" dir="rtl" style="margin:14px 0 0;text-align:right">آیت میں یہ لفظ — <span dir="ltr">${v[0]}:${v[1]}</span></p>${ex}${trHTML(v)}`}
+function wireMeaning(k){fillMeaning(k);fillGrids([S.cards[k].ref],k);const i=$('mi');if(i)i.onchange=()=>{S.cards[k].m=i.value.trim();save();const el=$('mn');if(el)el.textContent=meaningOf(k,S.cards[k])||'…'}}
 function review(q,next,title){const missed=new Set();
  const show=()=>{if(!q.length){next();return}
   const k=q[0],c=S.cards[k];
@@ -211,12 +227,13 @@ function review(q,next,title){const missed=new Set();
  show()}
 // ---- Read Quran ----
 function reading(){const T=S.today;if(T.from>=T.to){home();return}
- let h='<div class="row" style="margin-top:0"><button id="hb">← Home</button></div><div class="mu" style="margin-top:12px">Today\'s reading</div>',cur=null;
+ let h='<div class="row" style="margin-top:0"><button id="hb">← Home</button></div><div class="mu" style="margin-top:12px">Today\'s reading</div>'+LEGEND,cur=null;
  for(let i=T.from;i<T.to;i++){const v=Q.v[i],s=surOf(i);
   if(s!==cur){cur=s;h+=`<div class="sh">${s.n}. ${esc(s.en)} <span class="mu">(${esc(s.tr)})</span><div class="ar" style="text-align:center">${esc(s.ar)}</div>${(v[1]===1&&s.n!==1&&s.n!==9)?'<div class="ar" style="text-align:center;font-size:24px">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>':''}</div>`}
-  h+=`<div class="card"><div class="ar">${esc(v[2])} <span class="vn">﴿${v[1]}﴾</span></div>${trHTML(v)}${wbwHTML(i)} ${ctxHTML(i)}</div>`}
+  h+=`<div class="card">${plainAr(i)}${trHTML(v)}${ctxHTML(i)}</div>`}
  h+='<button class="pri" style="width:100%" id="dr">Done reading ✓</button>';
- app.innerHTML=h;scrollTo(0,0);$('hb').onclick=home;$('dr').onclick=finishReading}
+ app.innerHTML=h;scrollTo(0,0);$('hb').onclick=home;$('dr').onclick=finishReading;
+ const L=[];for(let i=T.from;i<T.to;i++)L.push(i);fillGrids(L)}
 function finishReading(){const T=S.today;
  if(!T.done){T.done=true;S.pos=Math.max(S.pos,T.to);if(S.lastRead!==today()){S.days++;S.lastRead=today()}save()}
  app.innerHTML=`<h1>Reading done</h1><div class="card"><p>You read ${T.to-T.from} verses today. The words from them are now ready in Memorize words.</p><div class="row"><button id="hm">Home</button><button class="pri" id="sw">Memorize words</button></div></div>`;
